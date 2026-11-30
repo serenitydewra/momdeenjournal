@@ -790,6 +790,14 @@ function applyLanguage(){
    if(!originalTextNodes.has(n))originalTextNodes.set(n,n.nodeValue);
    const raw=originalTextNodes.get(n);if(!raw||!raw.trim())return;
    if(!bm){n.nodeValue=raw;return;}
+   // Exact dictionary matches must be returned directly to avoid translating
+   // words inside an already-translated phrase (e.g. Al-Quran -> Al-Al-Quran).
+   if(Object.prototype.hasOwnProperty.call(UI_BM,raw.trim())){
+    const lead=raw.match(/^\s*/)?.[0]||'';
+    const trail=raw.match(/\s*$/)?.[0]||'';
+    n.nodeValue=lead+UI_BM[raw.trim()]+trail;
+    return;
+   }
    let out=raw;
    for(const key of keys){
     if(!key)continue;
