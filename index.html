@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"><head>
+<!-- Preview build: password gate and cloud sync removed --><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mom Deen Journal</title>
-<link rel="manifest" href="/manifest.json">
+
 <meta name="theme-color" content="#DDEBD8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -435,6 +436,21 @@ input,select,textarea{font-size:16px;padding:12px 14px;border-radius:14px}
   color:#f0ddff!important;
 }
 
+
+/* First-visit install invitation */
+#installWelcome{position:fixed;inset:0;z-index:1000000;background:rgba(35,30,43,.58);display:none;align-items:center;justify-content:center;padding:20px;font-family:Nunito,system-ui,sans-serif}
+#installWelcome.show{display:flex}
+#installWelcome .iw-card{width:min(100%,410px);background:var(--card,#fff);color:var(--ink,#4a4458);border:1px solid var(--line);border-radius:26px;padding:26px 22px;text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.2)}
+#installWelcome .iw-icon{font-size:42px;margin-bottom:8px}
+#installWelcome h2{font:700 29px/1.1 'Cormorant Garamond',Georgia,serif;color:var(--ad);margin:0 0 10px}
+#installWelcome p{font-size:14px;color:var(--mut);margin:0 0 18px}
+#installWelcome .iw-actions{display:grid;gap:9px}
+#installWelcome button{width:100%;min-height:46px;border:0;border-radius:99px;padding:10px 16px;font:700 14px Nunito,system-ui,sans-serif;cursor:pointer}
+#installWelcome .iw-primary{background:var(--ad);color:#fff}
+#installWelcome .iw-secondary{background:transparent;color:var(--ad);border:1px solid var(--line)}
+#installWelcome .iw-help{display:none;text-align:left;background:var(--bg);border-radius:16px;padding:14px;margin-top:14px;font-size:13px;line-height:1.65}
+#installWelcome .iw-help.show{display:block}
+
 </style>
 <style id="planner-access-gate-style">
 #plannerAccessGate{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;padding:22px;background:var(--bg,#fbf6ee);color:var(--ink,#5b4339);font-family:Nunito,system-ui,sans-serif}
@@ -452,60 +468,21 @@ input,select,textarea{font-size:16px;padding:12px 14px;border-radius:14px}
 
 </head><body>
 
-<div id="plannerAccessGate" role="dialog" aria-modal="true" aria-labelledby="pagTitle">
- <div class="pag-card">
-  <div class="pag-mark" aria-hidden="true">☾</div>
-  <h2 id="pagTitle">Welcome, Mama</h2>
-  <p>Enter your Mom Deen Journal access password to continue.</p>
-  <form id="plannerAccessForm">
-   <label for="plannerAccessPassword">Access password</label>
-   <input id="plannerAccessPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-   <button id="plannerAccessSubmit" type="submit">Unlock Mom Deen Journal</button>
-  </form>
-  <div id="plannerAccessStatus" class="pag-status" role="status" aria-live="polite"></div>
+
+
+
+<div id="installWelcome" role="dialog" aria-modal="true" aria-labelledby="iwTitle">
+ <div class="iw-card">
+  <div class="iw-icon" aria-hidden="true">📲</div>
+  <h2 id="iwTitle">Install Mom Deen Journal</h2>
+  <p>Keep your journal one tap away. Add it to your phone’s Home Screen for an app-like experience.</p>
+  <div class="iw-actions">
+   <button type="button" class="iw-primary" id="iwInstallBtn">Install App</button>
+   <button type="button" class="iw-secondary" id="iwLaterBtn">Maybe later</button>
+  </div>
+  <div class="iw-help" id="iwHelp"></div>
  </div>
 </div>
-<script id="planner-access-gate-script">
-(()=>{
- const KEY="mom_deen_access_v1";
- const ENDPOINT="https://uvocjhluwkoexihbabux.supabase.co/functions/v1/verify-planner-access";
- const ANON="sb_publishable_k8bcUh_UrbRUmcMZZ24wEQ_0FnNEdEl";
- const gate=document.getElementById('plannerAccessGate');
- const form=document.getElementById('plannerAccessForm');
- const input=document.getElementById('plannerAccessPassword');
- const button=document.getElementById('plannerAccessSubmit');
- const status=document.getElementById('plannerAccessStatus');
- if(!gate||!form)return;
- try{if(localStorage.getItem(KEY)==='unlocked'){gate.hidden=true;return}}catch(_e){}
- document.documentElement.style.overflow='hidden';
- form.addEventListener('submit',async ev=>{
-  ev.preventDefault();
-  const password=input.value;
-  if(!password){status.textContent='Please enter your access password.';return}
-  button.disabled=true;button.textContent='Checking…';status.textContent='';
-  try{
-   const response=await fetch(ENDPOINT,{
-    method:'POST',
-    headers:{'Content-Type':'application/json','apikey':ANON,'Authorization':'Bearer '+ANON},
-    body:JSON.stringify({password})
-   });
-   const result=await response.json().catch(()=>({}));
-   if(response.ok&&result.valid===true){
-    try{localStorage.setItem(KEY,'unlocked')}catch(_e){}
-    gate.hidden=true;document.documentElement.style.overflow='';
-   }else{
-    status.textContent=result.message||'That password is not correct. Please try again.';
-    input.value='';input.focus();
-   }
-  }catch(_err){
-   status.textContent='Could not verify the password. Please check your connection and try again.';
-  }finally{
-   button.disabled=false;button.textContent="Unlock Mom Deen Journal";
-  }
- });
- input.focus({preventScroll:true});
-})();
-</script>
 
 <div id="app"></div>
 <div class="mlp-floats"><div class="mlp-music" id="mlpMusic"><b>Music Corner</b><select id="mtr"><option value="hijaz">Hijaz Oud Calm</option><option value="bayati">Bayati Dawn</option><option value="nahawand">Nahawand Lullaby</option><option value="sakinah">Sakinah Chimes</option></select><div class="row"><button class="btn s" id="mbtn" data-a="mtog">Play</button><input type="range" id="mvol" min="0" max="100" value="30"></div><div class="mut">Soft instrumentals made in your browser. No voices.</div></div><button class="mlp-float" data-a="mopen">Music</button><button class="mlp-float" id="mlpCoverBtn" data-a="ccover">Cover</button></div>
@@ -531,6 +508,7 @@ input,select,textarea{font-size:16px;padding:12px 14px;border-radius:14px}
  <button class="x" data-a="lclose" style="float:right;margin-top:12px;background:none;border:0;color:var(--mut);font:inherit">Close ×</button>
  <div class="mlp-login-status" id="mlpAuthStatus">Sign in or create an account to sync your journal across devices.</div>
 </div></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://uvocjhluwkoexihbabux.supabase.co";
@@ -787,7 +765,10 @@ ${S.qd.slice().sort((a,b)=>a.d<b.d?1:-1).map(r=>`<div class="card row"><div><b>$
 <h3 style="margin-top:24px">C. Fidyah Records</h3><div class="card"><div class="arabic-quote" lang="ar" dir="rtl">فَمَن كَانَ مِنكُم مَّرِيضًا أَوْ عَلَىٰ سَفَرٍ فَعِدَّةٌ مِّنْ أَيَّامٍ أُخَرَ</div><p class="mut">Quran · Surah Al-Baqarah 2:184 (excerpt). The verse discusses making up missed fasts; rulings on when fidyah is due depend on the circumstances and scholarly interpretation.</p><p class="mut">Record fidyah details and payment status. Fidyah rules and rates vary by state and by individual circumstances; check with your state zakat authority. This journal does not calculate the amount.</p><input type="date" id="fyd" value="${d}"><select id="fyr"><option>Pregnancy / breastfeeding (seek individual ruling)</option><option>Delayed Qada’ beyond the next Ramadan (check applicable ruling)</option><option>Chronic illness / unable to fast</option><option>Other reason</option></select><input id="fya" placeholder="Amount paid / to be confirmed (optional)"><select id="fys"><option>Not yet paid</option><option>Paid</option><option>Need to check eligibility</option></select><textarea id="fyn" placeholder="Notes / state authority reference"></textarea><button class="btn" data-a="addfid">Save Fidyah Record</button></div>${S.fidyah.map(r=>`<div class="card"><b>${e(r.reason)}</b> · ${e(r.d)}<p>${e(r.status)} ${r.amount?`· ${e(r.amount)}`:''}</p>${r.note?`<p class="mut">${e(r.note)}</p>`:''}<button class="btn s o" data-a="del" data-v="fidyah:${r.id}">Delete</button></div>`).join('')||'<p class="mut">No fidyah records yet.</p>'}`};
 P.set=()=>`${H("set","Settings")}<div class="card"><div class="ib" style="--p:#F7DDE5;width:64px;height:64px;color:#c0708a">${ic("dua",34)}</div><span class="mut">Your profile</span><input id="sn" value="${e(S.name)}" placeholder="Display name"><input id="profileEmail" value="${e(currentUser?.email||'Not signed in')}" disabled><p class="mut">${currentUser?'Your account is connected. Journal changes sync automatically.':'Sign in to keep your journal backed up and use it on other devices.'}</p><button class="btn o" data-a="acct">${currentUser?'Account details':'Sign in / Create account'}</button>${currentUser?'<button class="btn secondary" data-a="logout">Log out</button>':''}</div>
 <div class="card"><h3>Theme</h3><select id="th"><option value="">Match device</option><option value="light" ${S.th=='light'?'selected':''}>Light</option><option value="dark" ${S.th=='dark'?'selected':''}>Dark</option></select></div>
-<div class="card"><h3>About</h3><p>Mom Deen Journal · Your personal worship and reflection space. Your journal is stored on this device and, when signed in, synced securely to your account.</p><p class="mut">Your entries and progress are preserved. There is no automatic daily reset.</p></div>`;
+<div class="card"><h3>About</h3><p>Mom Deen Journal · Your personal worship and reflection space. Your journal is stored on this device and, when signed in, synced securely to your account.</p><p class="mut">Your entries and progress are preserved. There is no automatic daily reset.</p></div>
+<div class="card install-help"><h3>📲 How to Add to Home Screen</h3><p class="mut">Save Mom Deen Journal to your phone’s Home Screen for quick access, just like an app.</p>
+<details><summary><b>iPhone / iPad</b></summary><ol><li>Open this journal in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Tap <b>View More</b>.</li><li>Scroll down and choose <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b> at the top, and make sure <b>Open as Web App</b> is turned on.</li></ol><p class="mut">If you cannot see this option, make sure you are viewing the site in Safari.</p></details>
+<details><summary><b>Android</b></summary><ol><li>Open this journal in <b>Chrome</b>.</li><li>Tap the <b>three-dot menu</b> ⋮.</li><li>Choose <b>Install app</b> or <b>Create shortcut</b>.</li><li>Tap <b>Install</b> (or <b>Add</b> if you chose Create shortcut) to finish.</li></ol><p class="mut">The wording may differ slightly depending on your phone and browser.</p></details></div>`;
 function theme(){S.th?document.documentElement.dataset.theme=S.th:delete document.documentElement.dataset.theme}
 const DALIL={
 home:{kind:'Quran',ref:'Surah Al-Baqarah 2:286',ar:'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا',en:'Allah does not burden a soul beyond what it can bear.',lesson:'Take your journey one sincere step at a time.',url:'https://quran.com/2/286'},
@@ -842,6 +823,7 @@ Object.assign(UI_BM,{
 'Start again, one day at a time.':'Mulakan semula, satu hari demi satu hari.','Your journey, your pace.':'Perjalanan anda, mengikut kemampuan anda.','Every little effort matters.':'Setiap usaha kecil tetap bermakna.','Alhamdulillah for today.':'Alhamdulillah untuk hari ini.','Small steps, sincere intentions.':'Langkah kecil, niat yang ikhlas.','Today':'Hari ini','Yesterday':'Semalam','Prayer':'Solat','Worship':'Ibadah','Quran':'Al-Quran','Du’a':'Doa','Du’as':'Doa','Dhikr':'Zikir','Voluntary Fast':'Puasa Sunat','Sunnah':'Sunnah','Fast':'Puasa','Fasting':'Puasa','Suhoor':'Sahur','Iftar':'Berbuka','Qada':'Qada','Fidyah':'Fidyah','Reflection':'Refleksi','Gratitude':'Kesyukuran','Worship Tracker':'Penjejak Ibadah','Quran Reflection':'Refleksi Al-Quran','Reminder':'Peringatan','My Journal':'Jurnal Saya',
 });
 Object.assign(UI_BM,{
+'Install Mom Deen Journal':'Pasang Mom Deen Journal','Keep your journal one tap away. Add it to your phone’s Home Screen for an app-like experience.':'Jadikan jurnal anda mudah dibuka. Tambah ke Skrin Utama telefon untuk pengalaman seperti aplikasi.','Install App':'Pasang Aplikasi','Maybe later':'Mungkin kemudian','On iPhone / iPad':'Untuk iPhone / iPad','Open this link in Safari.':'Buka pautan ini menggunakan Safari.','Tap Share, then View More.':'Tekan Kongsi, kemudian Lihat Lagi.','Choose Add to Home Screen.':'Pilih Tambah ke Skrin Utama.','Turn on Open as Web App, then tap Add.':'Aktifkan Buka sebagai Aplikasi Web, kemudian tekan Tambah.','On Android':'Untuk Android','Open this link in Chrome.':'Buka pautan ini menggunakan Chrome.','Tap the three-dot menu':'Tekan menu tiga titik','Choose Install app or Create shortcut.':'Pilih Pasang aplikasi atau Cipta pintasan.','Tap Install or Add to finish.':'Tekan Pasang atau Tambah untuk selesai.','Got it':'Faham','Show install steps':'Tunjukkan langkah pemasangan','How to Add to Home Screen':'Cara Tambah ke Skrin Utama','Save Mom Deen Journal to your phone’s Home Screen for quick access, just like an app.':'Simpan Mom Deen Journal pada Skrin Utama telefon untuk akses pantas seperti aplikasi.','iPhone / iPad':'iPhone / iPad','Open this journal in':'Buka jurnal ini menggunakan','Safari':'Safari','Tap the':'Tekan butang','Share':'Kongsi','button (the square with an arrow).':'(ikon kotak dengan anak panah).','View More':'Lihat Lagi','Scroll down and choose':'Skrol ke bawah dan pilih','Add to Home Screen':'Tambah ke Skrin Utama','Tap':'Tekan','at the top, and make sure':'di bahagian atas, dan pastikan','Open as Web App':'Buka sebagai Aplikasi Web','is turned on.':'diaktifkan.','If you cannot see this option, make sure you are viewing the site in Safari.':'Jika pilihan ini tiada, pastikan anda membuka laman ini menggunakan Safari.','Android':'Android','Chrome':'Chrome','three-dot menu':'menu tiga titik','Choose':'Pilih','Install app':'Pasang aplikasi','or':'atau','Create shortcut':'Cipta pintasan','Add to Home screen':'Tambah ke Skrin Utama','(or':'(atau','if you chose Create shortcut) to finish.':'jika anda memilih Cipta pintasan) untuk selesai.','The wording may differ slightly depending on your phone and browser.':'Nama pilihan mungkin sedikit berbeza mengikut telefon dan pelayar anda.',
 '← Back to Islamic Knowledge':'← Kembali ke Ilmu Islam','Choose a little notebook to open. Keep your notes and reminders together in your own bookshelf. 🌷':'Pilih buku nota untuk dibuka. Simpan nota dan peringatan anda bersama-sama di rak buku sendiri. 🌷','Study Circle Notebook':'Buku Nota Usrah','Open book →':'Buka buku →','Reminders & Reflections':'Peringatan & Refleksi','Your little study-circle notebook. Save the topic, key lessons and what you want to practise. 🌿':'Buku nota kecil usrah anda. Simpan topik, pengajaran utama dan perkara yang ingin anda amalkan. 🌿','MY USRAH NOTEBOOK':'BUKU NOTA USRAH SAYA',"Today's Study Circle":"Usrah Hari Ini",'What did we discuss today?':'Apakah yang dibincangkan hari ini?','Write your notes here...':'Tulis catatan anda di sini...','What would I like to practise after this usrah?':'Apakah yang ingin saya amalkan selepas usrah ini?','My Saved Usrah Notes':'Nota Usrah Tersimpan','MY TAZKIRAH JOURNAL':'JURNAL TAZKIRAH SAYA','Sunnah':'Sunnah','B. Make-Up Fasts (Qada)':'B. Puasa Ganti (Qada)','Quran 01':'Al-Quran 01','Quran 02':'Al-Quran 02','Quran 03':'Al-Quran 03','Quran 04':'Al-Quran 04','Quran 05':'Al-Quran 05','Hadith 01':'Hadis 01','Hadith 02':'Hadis 02','Hadith 03':'Hadis 03','Hadith 04':'Hadis 04','Hadith 05':'Hadis 05','Hadith 06':'Hadis 06','Hadith 07':'Hadis 07','Sunnah 01':'Sunnah 01','Sunnah 02':'Sunnah 02','Sunnah 03':'Sunnah 03','Sunnah 04':'Sunnah 04','Sunnah 05':'Sunnah 05','Suhoor':'Sahur','Iftar':'Berbuka puasa','Make-Up Fasts':'Puasa Ganti','Fasting checklist':'Senarai semak puasa','Prayer & Worship':'Solat & Ibadah','Quran & Knowledge':'Al-Quran & Ilmu','Du’a & Dhikr':'Doa & Zikir','Islamic Decorations':'Hiasan Islamik','Journal Labels':'Label Jurnal','Washi Tape':'Pita Hiasan','Prayer note card':'Kad catatan solat','Heart du’a card':'Kad doa berbentuk hati','Gratitude note':'Nota kesyukuran','Islamic reminder':'Peringatan Islamik','Crescent moon':'Bulan sabit','Crescent & star':'Bulan sabit & bintang','Sparkling stars':'Bintang berkilauan','Hanging lantern':'Tanglung gantung','Mosque silhouette':'Siluet masjid','Islamic arch':'Gerbang Islamik','Pastel arch':'Gerbang pastel','Fasting calendar':'Kalendar puasa','Water bottle':'Botol air','Suhoor reminder':'Peringatan sahur','Iftar reminder':'Peringatan berbuka','Fasting checklist':'Senarai semak puasa','Make-up fast tracker':'Penjejak puasa ganti','Voluntary fast':'Puasa sunat','Monday fast':'Puasa Isnin','Thursday fast':'Puasa Khamis','Six days of Shawwal':'Enam hari Syawal','Quran reflection':'Refleksi Al-Quran','Worship tracker':'Penjejak ibadah','Gratitude label':'Label kesyukuran','Worship tab':'Tab ibadah','Quran tab':'Tab Al-Quran','Du’a tab':'Tab doa','Paper note':'Nota kertas','Journal header':'Tajuk jurnal','Yellow sticky':'Nota pelekat kuning','Pink sticky':'Nota pelekat merah jambu','Green sticky':'Nota pelekat hijau','Mint dots':'Titik pudina','Lavender stars':'Bintang lavender','Blush stripes':'Jalur merah jambu lembut','Butter moons':'Bulan warna mentega','Pastel diamonds':'Berlian pastel','Lilac dots':'Titik ungu muda','Cream arches':'Gerbang krim','Blush stars':'Bintang merah jambu lembut'
 });
 
@@ -898,7 +880,7 @@ const v=id=>($('#'+id)||{}).value||'',id=()=>Date.now()+Math.random();
 const A={stab(k){V.stab=k},print(){try{window.print()}catch(x){}},sopen(){$('#mlpSet').classList.add('open')},sclose(){$('#mlpSet').classList.remove('open')},mopen(){$('#mlpMusic').classList.toggle('open')},mtog(){M.on?mstop():mplay();$('#mbtn').textContent=M.on?(S.lang==='bm'?'Jeda':'Pause'):(S.lang==='bm'?'Mainkan':'Play')},copen(){$('#mlpCover').classList.add('gone');document.body.classList.remove('cover-on');scrollTo(0,0)},ccover(){$('#mlpCover').classList.remove('gone');document.body.classList.add('cover-on')},acct(){$('#mlpLogin').classList.add('open');updateAccountUI()},lclose(){$('#mlpLogin').classList.remove('open')},
 async login(){const email=v('authEmail').trim(),password=v('authPassword');if(!email||!password)return setAuthMessage('Please enter your email and password.');setAuthMessage('Signing in…');const {error}=await sbClient.auth.signInWithPassword({email,password});if(error)setAuthMessage(error.message);else setAuthMessage('Signed in. Loading your journal…')},
 async signup(){const email=v('authEmail').trim(),password=v('authPassword');if(!email||!password)return setAuthMessage('Please enter your email and password.');if(password.length<6)return setAuthMessage('Password must be at least 6 characters.');setAuthMessage('Creating your account…');const {data,error}=await sbClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});if(error)setAuthMessage(error.message);else if(data.session)setAuthMessage('Account created. Loading your journal…');else setAuthMessage('Account created! Please check your email to confirm, then log in.')},
-async google(){setAuthMessage('Opening Google sign-in…');const {error}=await sbClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin}});if(error)setAuthMessage(error.message)},
+async google(){setAuthMessage('Opening Google sign-in…');const {error}=await sbClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin,queryParams:{prompt:'select_account'}}});if(error)setAuthMessage(error.message)},
 async logout(){clearTimeout(cloudTimer);while(cloudBusy)await new Promise(resolve=>setTimeout(resolve,100));await writeCloud();const {error}=await sbClient.auth.signOut();if(error){setAuthMessage(error.message);return}currentUser=null;cloudReady=false;updateAccountUI();setAuthMessage('You are signed out. Your journal remains saved on this device.');$('#mlpLogin').classList.remove('open');render()},
 lang(){S.lang=S.lang==='bm'?'en':'bm';save();render()},theme(){const dk=document.documentElement.dataset.theme=='dark'||(!S.th&&matchMedia('(prefers-color-scheme:dark)').matches);S.th=dk?'light':'dark';theme()},hijmove(n){V.hijOffset=(V.hijOffset||0)+(+n);},go(p){V.p=p;V.cf='';V.ed=null;V.np=0;V.sel=-1;render();scrollTo(0,0)},tg(n){const k=V.date+'|'+n;S.checks[k]?delete S.checks[k]:S.checks[k]=1},ds(n){const x=new Date(V.date+'T00:00');x.setDate(x.getDate()+ +n);V.date=ymd(x)},
 addc(){const n=v('ca').trim();n&&!all().includes(n)&&S.custom.push(n)},addfid(){S.fidyah.unshift({id:id(),d:v('fyd')||td(),reason:v('fyr'),amount:v('fya'),status:v('fys'),note:v('fyn')})},addpj(){S.pilgrimage.unshift({id:id(),type:v('pjType'),date:v('pjDate')||td(),status:v('pjStatus'),title:v('pjTitle'),note:v('pjNote')})},addzk(){S.zakat.unshift({id:id(),type:v('zkType'),date:v('zkDate')||td(),amount:v('zkAmount'),status:v('zkStatus'),note:v('zkNote')})},addmr(){const month=v('mrMonth');if(!month)return;const r={id:id(),month,thanks:v('mrThanks'),faith:v('mrFaith'),learn:v('mrLearn'),challenge:v('mrChallenge'),next:v('mrNext')};const i=S.monthly.findIndex(x=>x.month===month);if(i>=0)S.monthly[i]=r;else S.monthly.unshift(r)},addus(){if(!v('usTitle').trim())return;S.usrah.push({id:id(),date:v('usDate')||td(),title:v('usTitle'),learn:v('usLearn'),action:v('usAction')})},addtz(){if(!v('tzTitle').trim())return;S.tazkirah.push({id:id(),date:v('tzDate')||td(),title:v('tzTitle'),source:v('tzSource'),learn:v('tzLearn'),action:v('tzAction')})},
@@ -963,4 +945,33 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/service-worker.js').catch(err => console.warn('Service worker registration failed:', err));
   });
 }
-</script></body></html>
+</script>
+<script id="install-welcome-script">
+(()=>{
+ const modal=document.getElementById('installWelcome');
+ const installBtn=document.getElementById('iwInstallBtn');
+ const laterBtn=document.getElementById('iwLaterBtn');
+ const help=document.getElementById('iwHelp');
+ if(!modal||!installBtn||!laterBtn)return;
+ let installEvent=null;
+ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ const show=()=>{if(isStandalone||sessionStorage.getItem('mdj_install_prompt_seen'))return;sessionStorage.setItem('mdj_install_prompt_seen','1');modal.classList.add('show')};
+ window.addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();installEvent=ev;installBtn.textContent='Install App'});
+ window.addEventListener('appinstalled',()=>{installEvent=null;modal.classList.remove('show')});
+ installBtn.addEventListener('click',async()=>{
+  if(help.classList.contains('show')){help.classList.remove('show');return}
+  if(installEvent){installEvent.prompt();const choice=await installEvent.userChoice;installEvent=null;if(choice&&choice.outcome==='accepted'){modal.classList.remove('show');return}}
+  const iosSteps='<b>📱 iPhone / iPad</b><ol><li>Open this link in <b>Safari</b>.</li><li>Tap <b>Share</b> (square with arrow), then <b>View More</b>.</li><li>Choose <b>Add to Home Screen</b>.</li><li>Turn on <b>Open as Web App</b>, then tap <b>Add</b>.</li></ol>';
+  const andSteps='<b>🤖 Android</b><ol><li>Open this link in <b>Chrome</b>.</li><li>Tap the <b>three-dot menu</b> ⋮.</li><li>Choose <b>Install app</b> or <b>Create shortcut</b>.</li><li>Tap <b>Install</b> or <b>Add</b> to finish.</li></ol>';
+  help.innerHTML=isIOS?iosSteps+'<br>'+andSteps:andSteps+'<br>'+iosSteps;
+  help.classList.add('show');installBtn.textContent='Got it';
+ });
+ laterBtn.addEventListener('click',()=>modal.classList.remove('show'));
+ const gate=document.getElementById('plannerAccessGate');
+ const maybeShow=()=>{if(!gate||gate.hidden)show()};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(maybeShow,650));else setTimeout(maybeShow,650);
+ if(gate){new MutationObserver(maybeShow).observe(gate,{attributes:true,attributeFilter:['hidden']})}
+})();
+</script>
+</body></html>
