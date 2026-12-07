@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<!-- Preview build: password gate and cloud sync removed --><meta charset="utf-8">
+<!-- Mom Deen Journal: purchaser access gate restored; Supabase account sync retained --><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mom Deen Journal</title>
 
@@ -467,6 +467,19 @@ input,select,textarea{font-size:16px;padding:12px 14px;border-radius:14px}
 </style>
 
 </head><body>
+<div id="plannerAccessGate" role="dialog" aria-modal="true" aria-labelledby="pagTitle">
+ <div class="pag-card">
+  <div class="pag-mark" aria-hidden="true">🌿</div>
+  <h2 id="pagTitle">Welcome to Mom Deen Journal</h2>
+  <p>Please enter your access password to continue.</p>
+  <form id="plannerAccessForm">
+   <label for="plannerAccessPassword">Access password</label>
+   <input id="plannerAccessPassword" type="password" autocomplete="off" required placeholder="Enter your access password">
+   <button id="plannerAccessSubmit" type="submit">Unlock Journal ♡</button>
+  </form>
+  <div class="pag-status" id="plannerAccessStatus" role="status" aria-live="polite"></div>
+ </div>
+</div>
 
 
 
@@ -514,6 +527,36 @@ input,select,textarea{font-size:16px;padding:12px 14px;border-radius:14px}
 const SUPABASE_URL="https://uvocjhluwkoexihbabux.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_k8bcUh_UrbRUmcMZZ24wEQ_0FnNEdEl";
 const sbClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+
+// Purchaser access gate: unlock once per browser/device; password verification remains server-side.
+(()=>{
+ const gate=document.getElementById('plannerAccessGate');
+ const form=document.getElementById('plannerAccessForm');
+ const field=document.getElementById('plannerAccessPassword');
+ const button=document.getElementById('plannerAccessSubmit');
+ const status=document.getElementById('plannerAccessStatus');
+ const unlockKey='mom_deen_access_unlocked_v1';
+ if(!gate||!form||!field||!button||!status)return;
+ const unlock=()=>{gate.hidden=true;};
+ try{if(localStorage.getItem(unlockKey)==='yes'){unlock();return;}}catch(e){}
+ form.addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const password=field.value;
+  if(!password){status.textContent='Please enter your access password.';return;}
+  button.disabled=true;button.textContent='Checking…';status.textContent='Verifying your access…';
+  try{
+   const {data,error}=await sbClient.functions.invoke('verify-planner-access',{body:{password}});
+   if(error)throw error;
+   if(data&&data.valid===true){
+    try{localStorage.setItem(unlockKey,'yes');}catch(e){}
+    status.textContent='Access granted.';unlock();
+   }else{status.textContent='Incorrect password. Please try again.';field.value='';field.focus();}
+  }catch(err){
+   console.error('Mom Deen access verification error:',err);
+   status.textContent='Unable to verify access right now. Please try again.';
+  }finally{button.disabled=false;button.textContent='Unlock Journal ♡';}
+ });
+})();
 let currentUser=null,cloudReady=false,cloudTimer=null,cloudBusy=false;
 const LIB=(()=>{
 const g='#DDEBD8',m='#E7F1E5',y='#FFF0C9',b='#F9E6A8',p='#F7DDE5',k='#F3C9D5',u='#E8DDF5',l='#DCD0EE',c='#FFFDF8',w='#fff',o='stroke="#9c8bb8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"',f=q=>`fill="${q}" ${o}`;
